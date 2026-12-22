@@ -572,6 +572,11 @@ input[type="range"]{height:26px}
 <meta name="apple-mobile-web-app-title" content="余白カット">
 
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style id="safe-area-fix">
+.wrap{padding-top:calc(14px + env(safe-area-inset-top,0px))!important}
+.gear-btn{top:calc(12px + env(safe-area-inset-top,0px))!important}
+.menu-sheet,.drawer{padding-top:env(safe-area-inset-top,0px)}
+</style>
 </head>
 <body>
 
