@@ -53,5 +53,9 @@
 	<string>余白をカットする画像を選ぶために写真ライブラリを使用します。</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>カットした画像を写真に保存するために使用します。</string>
+	<key>NSCameraUsageDescription</key>
+	<string>余白をカットする画像を撮影するためにカメラを使用します。</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>撮影時にマイクを使用します。</string>
 </dict>
 </plist>
