@@ -624,6 +624,23 @@ body:has(#step1:not([hidden])) #nav3 .lbl::before{content:"03 "}
   .ui-spacer{min-height:56px}
 }
 </style>
+
+<style id="step23-ui-20261223">
+/* steps 2-3: same small top-right flow as step 1; back leftmost, gear to its right */
+body:has(#step2:not([hidden]),#step3:not([hidden])) .wrap{padding-left:28px;padding-right:28px;padding-top:calc(9px + env(safe-area-inset-top,0px))!important}
+body:has(#step2:not([hidden]),#step3:not([hidden])) .gear-btn{top:calc(9px + env(safe-area-inset-top,0px))!important;left:80px;width:42px;height:42px;border:1px solid #e3e0d8;background:#fff;color:#33413c;box-shadow:none}
+#step2 .back-btn,#step3 .back-btn{position:fixed;top:calc(9px + env(safe-area-inset-top,0px));left:28px;width:42px;height:42px;border:1px solid #e3e0d8;background:#fff;color:#33413c;box-shadow:none;z-index:79}
+#step2 .page-head,#step3 .page-head{padding-left:0;margin-top:14px}
+
+.loading-overlay{position:fixed;inset:0;z-index:150;background:rgba(251,250,247,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#21332f}
+.loading-overlay[hidden]{display:none!important}
+.loading-overlay .saboran{height:110px}
+.loading-overlay .cutting-anim{height:110px}
+.loading-spinner{width:42px;height:42px;border-radius:50%;border:5px solid #cfe8e2;border-top-color:#0d9488;animation:loadingSpin .8s linear infinite}
+@keyframes loadingSpin{to{transform:rotate(360deg)}}
+.loading-text{font-size:16px;font-weight:900;letter-spacing:.08em}
+
+</style>
 </head>
 <body>
 
@@ -758,6 +775,7 @@ body:has(#step1:not([hidden])) #nav3 .lbl::before{content:"03 "}
 
   <!-- STEP 2 -->
   <section id="step2" aria-label="確認" hidden>
+    <div class="ui-steps" aria-label="ステップ"><span>01 選ぶ</span><b>02 確認</b><span>03 保存</span></div>
     <div class="page-head">
       <button class="back-btn" id="back1Btn" type="button" aria-label="画像を選ぶに戻る"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h2>確認</h2><span class="head-count" id="confirmCount"></span>
@@ -791,6 +809,7 @@ body:has(#step1:not([hidden])) #nav3 .lbl::before{content:"03 "}
 
   <!-- STEP 3 -->
   <section id="step3" aria-label="保存" hidden>
+    <div class="ui-steps" aria-label="ステップ"><span>01 選ぶ</span><span>02 確認</span><b>03 保存</b></div>
     <div class="page-head">
       <button class="back-btn" id="back2Btn" type="button" aria-label="確認に戻る"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h2>保存</h2>
@@ -1062,13 +1081,15 @@ function loadFile(file){
   });
 }
 function loadFiles(files){
+  window.__showLoading();
   var list=Array.prototype.filter.call(files,function(f){return f.type&&f.type.indexOf("image/")===0});
-  if(!list.length){ toast("画像ファイルを選んでください"); return; }
+  if(!list.length){ window.__hideLoading(); toast("画像ファイルを選んでください"); return; }
   var chain=Promise.resolve(), added=0;
   list.forEach(function(f){
     chain=chain.then(function(){return loadFile(f)}).then(function(ok){if(ok)added++});
   });
   chain.then(function(){
+    window.__hideLoading();
     if(added){
       toast(added+"枚選択しました。フチを検出済みです");
       goStep(2);
@@ -1454,7 +1475,7 @@ function isNativePicker(){
 function pickMedia(){
   if(!isNativePicker()){ fileInput.click(); return; }
   window.Capacitor.Plugins.MediaPicker.pick({type:"image", limit:0}).then(function(res){
-    var items=(res && res.files) || [];
+    var items=(res && res.files) || []; if(items.length) window.__showLoading();
     var chain=Promise.resolve(), files=[];
     items.forEach(function(it){
       chain=chain.then(function(){
@@ -1466,6 +1487,7 @@ function pickMedia(){
     });
     return chain.then(function(){ if(files.length) loadFiles(files); });
   }).catch(function(err){
+    window.__hideLoading();
     if(window.console) console.warn("MediaPicker failed", err);
     fileInput.click();
   });
@@ -1611,5 +1633,12 @@ render();
 </script>
 
 
+<div class="loading-overlay" id="loadingOverlay" hidden role="status" aria-label="読み込み中"><div class="cutting-anim" role="img" aria-label="サボらん"></div><div class="loading-spinner" aria-hidden="true"></div><div class="loading-text">読み込み中…</div></div>
+
+<script>
+window.__showLoading=function(){var o=document.getElementById("loadingOverlay");if(o)o.hidden=false;};
+window.__hideLoading=function(){var o=document.getElementById("loadingOverlay");if(o)o.hidden=true;};
+(function(){var b=document.getElementById("backTopBtn");if(b)b.addEventListener("click",function(){var t=document.getElementById("back2Btn");if(t)t.click();});})();
+</script>
 </body>
 </html>
