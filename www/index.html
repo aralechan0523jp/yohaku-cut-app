@@ -1393,12 +1393,39 @@ $("shareAllBtn").addEventListener("click",shareAll);
 
 /* ================= file input / drop / paste ================= */
 var fileInput=$("fileInput");
-$("dropzone").addEventListener("click",function(){ fileInput.click(); });
+
+/* ---------- native media picker (library only, no camera) ---------- */
+function isNativePicker(){
+  try{
+    return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()
+      && window.Capacitor.Plugins && window.Capacitor.Plugins.MediaPicker);
+  }catch(e){ return false; }
+}
+function pickMedia(){
+  if(!isNativePicker()){ fileInput.click(); return; }
+  window.Capacitor.Plugins.MediaPicker.pick({type:"image", limit:0}).then(function(res){
+    var items=(res && res.files) || [];
+    var chain=Promise.resolve(), files=[];
+    items.forEach(function(it){
+      chain=chain.then(function(){
+        var src=it.path.indexOf("file://")===0 ? it.path : "file://"+it.path;
+        return fetch(window.Capacitor.convertFileSrc(src)).then(function(r){ return r.blob(); }).then(function(blob){
+          files.push(new File([blob], it.name || "file", {type: it.mime || blob.type || ""}));
+        });
+      });
+    });
+    return chain.then(function(){ if(files.length) loadFiles(files); });
+  }).catch(function(err){
+    if(window.console) console.warn("MediaPicker failed", err);
+    fileInput.click();
+  });
+}
+$("dropzone").addEventListener("click",function(){ pickMedia(); });
 fileInput.addEventListener("change",function(){
   if(fileInput.files.length)loadFiles(fileInput.files);
   fileInput.value="";
 });
-$("addMoreBtn").addEventListener("click",function(){ fileInput.click(); });
+$("addMoreBtn").addEventListener("click",function(){ pickMedia(); });
 $("clearBtn").addEventListener("click",function(){
   if(!state.images.length)return;
   state.images=[]; render(); toast("全部消しました");
