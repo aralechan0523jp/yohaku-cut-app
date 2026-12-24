@@ -1272,7 +1272,10 @@ function canShareFiles(files){
    false when sharing is unavailable/failed and a fallback should take over. */
 function tryShareFiles(files){
   if(!canShareFiles(files))return Promise.resolve(false);
-  return navigator.share({files:files}).then(function(){return true})
+  return navigator.share({files:files}).then(function(){
+      toast(files.length>1 ? files.length+"枚 保存しました" : "保存しました");
+      return true;
+    })
     .catch(function(err){return !!(err&&err.name==="AbortError")});
 }
 
