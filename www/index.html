@@ -1321,7 +1321,6 @@ function saveImage(img){
     var file=new File([blob],img.filename,{type:"image/png"});
     return tryShareFiles([file]).then(function(shared){
       if(shared){
-        toast("共有シートで「画像を保存」を選ぶと写真アプリに入ります");
       }else if(IS_IOS){
         /* No share sheet in this webview: anchor download would vanish,
            so show the full-size image for long-press saving instead. */
@@ -1340,7 +1339,6 @@ function shareAll(){
     var files=blobs.map(function(blob,i){return new File([blob],imgs[i].filename,{type:"image/png"})});
     return tryShareFiles(files).then(function(shared){
       if(shared){
-        toast("共有シートで「"+files.length+"枚の画像を保存」を選ぶと写真アプリに入ります");
       }else if(IS_IOS){
         previewBlobs(blobs,imgs.map(function(p){return p.filename}));
       }else{
@@ -1412,7 +1410,6 @@ function deliverZip(zipBlob,count,preOpened){
   return tryShareFiles([file]).then(function(shared){
     if(shared){
       if(preOpened&&!preOpened.closed)preOpened.close();
-      toast("共有シートで「ファイルに保存」を選ぶとファイルアプリに入ります");
       return;
     }
     var url=URL.createObjectURL(zipBlob);
