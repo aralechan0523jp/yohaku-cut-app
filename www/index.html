@@ -816,7 +816,6 @@ body:has(#step2:not([hidden]),#step3:not([hidden])) .gear-btn{top:calc(9px + env
     <div class="scroll-area" id="saveScroll">
     <div class="summary-line"><span id="statCount">0枚</span><span class="sep">・</span><span id="doneSub"></span><span class="sep">・</span><span class="teal-num">合計 <span id="statPct">0%</span> 削減</span></div>
     <div class="thumbs" id="thumbs"></div>
-    <p class="save-help">「写真に保存」→共有シートの<strong>「画像を保存」</strong>で写真アプリへ。</p>
     <details class="indiv" id="indivWrap">
       <summary>1枚ずつ保存</summary>
       <div id="indivList"></div>
@@ -826,10 +825,6 @@ body:has(#step2:not([hidden]),#step3:not([hidden])) .gear-btn{top:calc(9px + env
       <button class="btn primary big" id="shareAllBtn" type="button">
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 10 12 14.5 16.5 10M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg>
         <span id="shareAllLabel">写真に保存</span>
-      </button>
-      <button class="btn big outline-teal" id="zipBtn" type="button">
-        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6Z"/><path d="M15 3v4h4M12 8v3M12 13v2"/></svg>
-        <span id="zipLabel">ZIPで保存</span>
       </button>
       <button class="btn big" id="againBtn" type="button">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v4h-4"/></svg>
@@ -1121,7 +1116,7 @@ function render(){
   $("empty").hidden=n>0;
   $("nextBtn").disabled=n===0;
   $("shareAllBtn").disabled=n===0;
-  $("zipBtn").disabled=n===0;
+  
   $("shareAllLabel").textContent=n>1?("まとめて写真に保存（"+n+"枚）"):"写真に保存";
   $("confirmCount").textContent=n?(n+"枚"):"";
   var tb=$("totalBar");
@@ -1458,7 +1453,7 @@ function zipAll(){
     toast("ZIPを作れませんでした");
   });
 }
-$("zipBtn").addEventListener("click",zipAll);
+
 $("shareAllBtn").addEventListener("click",shareAll);
 
 /* ================= file input / drop / paste ================= */
@@ -1626,7 +1621,7 @@ $("nextBtn").addEventListener("click",function(){
 
 /* ================= init ================= */
 if(IS_IOS){
-  $("zipLabel").textContent="ZIPで保存（共有シート）";
+  
 }
 render();
 })();
